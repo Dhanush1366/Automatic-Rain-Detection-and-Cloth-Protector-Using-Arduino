@@ -1,0 +1,61 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <Servo.h>
+
+// LCD setup
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// Servo setup
+Servo clothServo;
+
+// Pins
+const int rainSensorPin = A0;  // Rain sensor analog pin
+const int servoPin = 3;        // Servo motor pin
+
+// Threshold for rain detection (adjust as per sensor readings)
+const int rainThreshold = 500; 
+
+void setup() {
+  // LCD initialization
+  lcd.init();
+  lcd.backlight();
+  lcd.clear();
+
+  // Servo initialization
+  clothServo.attach(servoPin);
+  clothServo.write(0); // Start position (cloths uncovered)
+
+  // Serial monitor
+  Serial.begin(9600);
+
+  // Welcome message
+  lcd.setCursor(0, 0);
+  lcd.print("Automatic Rain");
+  lcd.setCursor(0, 1);
+  lcd.print("Cloth Protector");
+  delay(3000);
+  lcd.clear();
+}
+
+void loop() {
+  int rainValue = analogRead(rainSensorPin);
+  Serial.println(rainValue);
+
+  if (rainValue < rainThreshold) {
+    // Rain detected
+    clothServo.write(90);  // Move servo to cover clothes
+    lcd.setCursor(0, 0);
+    lcd.print("Rain Detected   ");
+    lcd.setCursor(0, 1);
+    lcd.print("Clothes Covered ");
+  } else {
+    // No rain
+    clothServo.write(0);   // Move servo back (uncover clothes)
+    lcd.setCursor(0, 0);
+    lcd.print("No Rain         ");
+    lcd.setCursor(0, 1);
+    lcd.print("Clothes Exposed ");
+  }
+
+  delay(500);
+}
